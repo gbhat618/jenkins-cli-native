@@ -1,0 +1,23 @@
+[
+  {
+    "name": "io.jenkins.cli.shaded.org.glassfish.tyrus.container.jdk.client.JdkContainerProvider",
+    "methods": [{ "name": "<init>", "parameterTypes": [] }]
+  },
+  {
+    "name": "io.jenkins.cli.shaded.org.glassfish.tyrus.container.jdk.client.JdkClientContainer",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  },
+  {
+    "name": "io.jenkins.cli.shaded.org.bouncycastle.jce.provider.BouncyCastleProvider",
+    "methods": [{ "name": "<init>", "parameterTypes": [] }]
+  },
+  {
+    "name": "io.jenkins.cli.shaded.org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider",
+    "methods": [{ "name": "<init>", "parameterTypes": [] }]
+  },
+  {
+    "name": "io.jenkins.cli.shaded.org.slf4j.jul.JULServiceProvider",
+    "methods": [{ "name": "<init>", "parameterTypes": [] }]
+  }
+]

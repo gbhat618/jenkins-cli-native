@@ -1,15 +1,19 @@
-FROM ghcr.io/graalvm/graalvm-ce:java8-21.1.0 AS builder
-RUN gu install native-image
-ENV VERSION 2.289.1
-ADD https://repo.jenkins-ci.org/public/org/jenkins-ci/main/cli/$VERSION/cli-$VERSION.jar /cli.jar
+FROM maven:3.9-eclipse-temurin-21 AS mvn-build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn dependency:go-offline -q
+COPY src/ src/
+RUN mvn package -DskipTests -q
+
+FROM ghcr.io/graalvm/native-image-community:21 AS native-build
+WORKDIR /build
+COPY --from=mvn-build /app/target/jenkins-cli-native-*.jar /build/jenkins-cli.jar
 RUN native-image \
-        --install-exit-handlers \
-        --initialize-at-build-time=io.jenkins.cli.shaded.org.apache.sshd,io.jenkins.cli.shaded.org.slf4j \
-        --allow-incomplete-classpath \
-        `# -H:IncludeResourceBundles=hudson.cli.client.Messages does not work (did not bother trying -H:-LocalizationOptimizedMode):` \
-        -H:IncludeResources='hudson/cli/client/Messages.*[.]properties' \
+        --no-fallback \
+        --initialize-at-build-time=io.jenkins.cli.shaded.org.slf4j,io.jenkins.cli.shaded.org.bouncycastle \
         --enable-http --enable-https \
-        -jar /cli.jar
+        -jar /build/jenkins-cli.jar
 
 FROM scratch
-COPY --from=builder /cli /jenkins-cli
+COPY --from=native-build /build/jenkins-cli /jenkins-cli
+# native-image names output after the jar (jenkins-cli from jenkins-cli.jar)
